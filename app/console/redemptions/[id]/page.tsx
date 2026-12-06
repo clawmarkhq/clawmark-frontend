@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Badge, Hash, StatusBadge } from "@/components/bits";
@@ -38,7 +37,7 @@ export default function RedemptionDetail() {
   return (
     <>
       <ConsoleHead
-        eyebrow={<Link href="/console/redemptions">Redemption queue</Link> as unknown as string}
+        eyebrow="Redemption queue"
         title={`Redemption #${r.id}`}
         actions={<StatusBadge status={r.status} />}
       >
