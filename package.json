@@ -1,0 +1,25 @@
+{
+  "name": "clawmark-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clawmark frontend: issuer console and public redemption-times and control-evidence pages",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev -p 3330",
+    "build": "next build",
+    "start": "next start -p 3330",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
