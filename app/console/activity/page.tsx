@@ -2,17 +2,31 @@
 import { useState } from "react";
 import { Badge, Hash } from "@/components/bits";
 import { ConsoleHead, Loading } from "@/components/console";
-import { useData, useSession } from "@/lib/console";
+import { usePaged, useSession } from "@/lib/console";
 import { dateTime } from "@/lib/format";
 import type { AuditEntry, ChainEvent } from "@/lib/types";
 
 const SOURCES = ["", "queue", "registry", "asset:CMUSD", "asset:CMFUND"];
+const PAGE = 50;
+
+function LoadMore({ hasMore, loadingMore, onClick, shown }: { hasMore: boolean; loadingMore: boolean; onClick: () => void; shown: number }) {
+  return (
+    <div className="row between small muted" style={{ marginTop: 10 }}>
+      <span>{shown} shown, newest first</span>
+      {hasMore ? (
+        <button className="btn sm ghost" disabled={loadingMore} onClick={onClick}>{loadingMore ? "Loading…" : "Load older"}</button>
+      ) : (
+        <span>End of the record</span>
+      )}
+    </div>
+  );
+}
 
 export default function ActivityPage() {
   const { can } = useSession();
   const [source, setSource] = useState("");
-  const events = useData<ChainEvent[]>(`/api/events${source ? `?source=${encodeURIComponent(source)}` : ""}`, 10_000);
-  const audit = useData<AuditEntry[]>(can("admin") ? "/api/audit" : null, 15_000);
+  const events = usePaged<ChainEvent>(`/api/events${source ? `?source=${encodeURIComponent(source)}` : ""}`, PAGE, 10_000);
+  const audit = usePaged<AuditEntry>(can("admin") ? "/api/audit" : null, PAGE, 15_000);
 
   return (
     <>
@@ -22,28 +36,35 @@ export default function ActivityPage() {
       <div className="row" style={{ marginBottom: 14 }}>
         {SOURCES.map((s) => <button key={s} className={`btn sm ${source === s ? "" : "ghost"}`} onClick={() => setSource(s)}>{s || "All"}</button>)}
       </div>
-      {!events.data ? <Loading /> : (
-        <div className="card flush table-wrap" style={{ maxHeight: 560, overflowY: "auto" }}>
-          <table className="t">
-            <thead><tr><th>Ledger</th><th>Source</th><th>Event</th><th>Time</th><th>Transaction</th></tr></thead>
-            <tbody>{events.data.map((e) => (
-              <tr key={e.id}><td className="mono">{e.ledger}</td><td><Badge plain>{e.source}</Badge></td><td className="mono small">{e.name}</td>
-                <td className="nowrap small">{dateTime(e.closed_at)}</td><td><Hash value={e.tx_hash} kind="tx" /></td></tr>))}</tbody>
-          </table>
-        </div>
+      {events.error && <div className="notice fail">{events.error}</div>}
+      {!events.rows ? <Loading /> : (
+        <>
+          <div className="card flush table-wrap" style={{ maxHeight: 560, overflowY: "auto" }}>
+            <table className="t">
+              <thead><tr><th>Ledger</th><th>Source</th><th>Event</th><th>Time</th><th>Transaction</th></tr></thead>
+              <tbody>{events.rows.map((e) => (
+                <tr key={e.id}><td className="mono">{e.ledger}</td><td><Badge plain>{e.source}</Badge></td><td className="mono small">{e.name}</td>
+                  <td className="nowrap small">{dateTime(e.closed_at)}</td><td><Hash value={e.tx_hash} kind="tx" /></td></tr>))}</tbody>
+            </table>
+          </div>
+          <LoadMore hasMore={events.hasMore} loadingMore={events.loadingMore} onClick={events.loadMore} shown={events.rows.length} />
+        </>
       )}
       {can("admin") && (
         <>
           <div className="section-title"><h2>Audit log</h2></div>
-          {!audit.data ? <Loading /> : (
-            <div className="card flush table-wrap" style={{ maxHeight: 460, overflowY: "auto" }}>
-              <table className="t">
-                <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th></tr></thead>
-                <tbody>{audit.data.map((a) => (
-                  <tr key={a.id}><td className="nowrap small">{dateTime(a.created_at)}</td><td>{a.user_name ?? "system"}</td>
-                    <td className="mono small">{a.action}</td><td className="mono small">{a.target ?? "—"}</td></tr>))}</tbody>
-              </table>
-            </div>
+          {!audit.rows ? <Loading /> : (
+            <>
+              <div className="card flush table-wrap" style={{ maxHeight: 460, overflowY: "auto" }}>
+                <table className="t">
+                  <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th></tr></thead>
+                  <tbody>{audit.rows.map((a) => (
+                    <tr key={a.id}><td className="nowrap small">{dateTime(a.created_at)}</td><td>{a.user_name ?? "system"}</td>
+                      <td className="mono small">{a.action}</td><td className="mono small">{a.target ?? "—"}</td></tr>))}</tbody>
+                </table>
+              </div>
+              <LoadMore hasMore={audit.hasMore} loadingMore={audit.loadingMore} onClick={audit.loadMore} shown={audit.rows.length} />
+            </>
           )}
         </>
       )}

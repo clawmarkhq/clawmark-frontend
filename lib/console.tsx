@@ -97,6 +97,43 @@ export function useData<T>(path: string | null, intervalMs?: number) {
   return { data, error, loading, reload };
 }
 
+/**
+ * A newest-first list the backend pages with `?before=<id>&limit=`. The
+ * first page refreshes on `intervalMs`; older pages are added by `loadMore`
+ * and dropped when `path` changes (for example a new filter).
+ */
+export function usePaged<T extends { id: string | number }>(path: string | null, pageSize: number, intervalMs?: number) {
+  const { call } = useSession();
+  const sep = path?.includes("?") ? "&" : "?";
+  const first = useData<T[]>(path ? `${path}${sep}limit=${pageSize}` : null, intervalMs);
+  const [older, setOlder] = useState<T[]>([]);
+  const [done, setDone] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  useEffect(() => {
+    setOlder([]);
+    setDone(false);
+  }, [path]);
+
+  const rows = first.data ? [...first.data, ...older.filter((o) => !first.data!.some((f) => f.id === o.id))] : null;
+  const hasMore = !done && (first.data?.length ?? 0) >= pageSize;
+
+  const loadMore = useCallback(async () => {
+    if (!path || !rows?.length) return;
+    setLoadingMore(true);
+    try {
+      const last = rows[rows.length - 1].id;
+      const next = await call<T[]>("GET", `${path}${sep}limit=${pageSize}&before=${encodeURIComponent(String(last))}`);
+      setOlder((o) => [...o, ...next]);
+      if (next.length < pageSize) setDone(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [call, path, rows, sep, pageSize]);
+
+  return { rows, error: first.error, hasMore, loadMore, loadingMore };
+}
+
 /** Runs an action, tracking busy state and the error or result message. */
 export function useAction() {
   const [busy, setBusy] = useState<string | null>(null);
