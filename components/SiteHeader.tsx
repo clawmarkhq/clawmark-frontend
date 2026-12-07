@@ -6,6 +6,7 @@ import { Marks } from "./Marks";
 
 const NAV = [
   { href: "/redemptions", label: "Redemption times" },
+  { href: "/redeem", label: "How to redeem" },
   { href: "/evidence", label: "Control evidence" },
   { href: "/#how", label: "How it works" },
 ];

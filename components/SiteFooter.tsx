@@ -20,6 +20,7 @@ export function SiteFooter() {
           <h4>Pages</h4>
           <ul>
             <li><Link href="/redemptions">Redemption times</Link></li>
+            <li><Link href="/redeem">How to redeem</Link></li>
             <li><Link href="/evidence">Control evidence</Link></li>
             <li><Link href="/console">Issuer console</Link></li>
           </ul>
