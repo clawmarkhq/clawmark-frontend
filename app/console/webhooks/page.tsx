@@ -7,16 +7,20 @@ import { dateTime } from "@/lib/format";
 import type { Delivery, Webhook } from "@/lib/types";
 
 function Deliveries({ id }: { id: number }) {
-  const { data } = useData<Delivery[]>(`/api/webhooks/${id}/deliveries`, 10_000);
+  const { call } = useSession();
+  const { data, reload } = useData<Delivery[]>(`/api/webhooks/${id}/deliveries`, 10_000);
+  const { busy, run } = useAction();
   if (!data) return <div className="small muted">Loading…</div>;
   if (!data.length) return <div className="small muted">No deliveries yet.</div>;
   return (
-    <table className="t"><thead><tr><th>Event</th><th>Status</th><th className="num">Attempts</th><th>HTTP</th><th>Created</th></tr></thead>
+    <table className="t"><thead><tr><th>Event</th><th>Status</th><th className="num">Attempts</th><th>HTTP</th><th>Created</th><th></th></tr></thead>
       <tbody>{data.slice(0, 8).map((d) => (
         <tr key={d.id}><td><span className="mono small">{d.event_type}</span><div className="small muted">{d.event_id}</div></td>
           <td><StatusBadge status={d.status} /></td><td className="num mono">{d.attempts}</td>
           <td className="mono">{d.last_status ?? "—"}{d.last_error && <div className="small" style={{ color: "var(--fail)" }}>{d.last_error}</div>}</td>
-          <td className="nowrap small">{dateTime(d.created_at)}</td></tr>))}</tbody></table>
+          <td className="nowrap small">{dateTime(d.created_at)}</td>
+          <td className="right">{d.status === "failed" && (
+            <button className="btn sm ghost" disabled={!!busy} onClick={() => run(d.id, async () => { await call("POST", `/api/webhooks/deliveries/${d.id}/retry`); await reload(); })}>Retry</button>)}</td></tr>))}</tbody></table>
   );
 }
 
