@@ -17,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>
+        <a href="#main" className="skip">Skip to content</a>
         <TestnetBand />
         {children}
       </body>

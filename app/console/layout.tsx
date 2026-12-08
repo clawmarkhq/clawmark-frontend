@@ -61,12 +61,12 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
           )
         }
       />
-      {state.kind === "loading" && <main className="wrap"><div className="empty" style={{ padding: 80 }}>Opening the console…</div></main>}
+      {state.kind === "loading" && <main id="main" className="wrap"><div className="empty" style={{ padding: 80 }}>Opening the console…</div></main>}
       {state.kind === "signed-out" && <SignIn error={state.error} onSubmit={signIn} />}
       {session && (
         <SessionContext.Provider value={session}>
           <ConsoleTabs />
-          <main className="wrap">{children}</main>
+          <main id="main" className="wrap">{children}</main>
         </SessionContext.Provider>
       )}
       <SiteFooter />
@@ -79,7 +79,7 @@ function SignIn({ error, onSubmit }: { error?: string; onSubmit: (token: string,
   const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
   return (
-    <main className="wrap">
+    <main id="main" className="wrap">
       <form
         className="signin card"
         onSubmit={async (e) => {

@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main className="wrap">
+      <main id="main" className="wrap">
         <section className="lost">
           <div className="code">
             4<span className="marks"><Marks size={120} stroke={2.4} /></span>4

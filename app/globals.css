@@ -60,6 +60,19 @@ code, .mono { font-family: var(--font-mono), ui-monospace, monospace; font-size:
 .row.between { justify-content: space-between; }
 .spacer { flex: 1; }
 
+/* ---------- keyboard and screen reader ---------- */
+a.skip {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: var(--radius);
+  text-decoration: none; font-size: 14px;
+}
+a.skip:focus { top: 12px; color: var(--paper); }
+:focus-visible { outline: 2px solid var(--claw); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
 /* ---------- testnet band ---------- */
 .band {
   background: repeating-linear-gradient(-45deg, var(--ink) 0 10px, #26231a 10px 20px);
