@@ -52,7 +52,7 @@ export default function RedemptionDetail() {
           <dl className="kv" style={{ marginTop: 12 }}>
             <dt>Asset</dt><dd>{asset?.id ?? <Hash value={r.asset_contract} kind="address" />}</dd>
             <dt>Amount</dt><dd className="mono">{formatAmount(r.amount, decimals)}</dd>
-            <dt>Holder</dt><dd><Hash value={r.holder} kind="address" keep={10} /></dd>
+            <dt>Holder</dt><dd><Hash value={r.holder} kind="address" keep={10} copy /></dd>
             <dt>Payout reference</dt>
             <dd>
               <Hash value={r.payout_ref} keep={10} />

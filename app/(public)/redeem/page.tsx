@@ -86,11 +86,11 @@ export default async function RedeemPage() {
         <p className="small muted" style={{ marginTop: 12 }}>
           Asset contracts:{" "}
           {overview.data.assets.map((a) => (
-            <span key={a.id} style={{ marginRight: 14 }}>{a.id} <Hash value={a.contract} kind="address" keep={8} /></span>
+            <span key={a.id} style={{ marginRight: 14 }}>{a.id} <Hash value={a.contract} kind="address" keep={8} copy /></span>
           ))}
         </p>
         <p className="small muted" style={{ marginTop: 8 }}>
-          Queue contract: <Hash value={queue} kind="address" keep={8} />. On testnet the assets have no value and no
+          Queue contract: <Hash value={queue} kind="address" keep={8} copy />. On testnet the assets have no value and no
           payment is made.
         </p>
       </div>

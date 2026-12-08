@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CopyButton } from "@/components/CopyButton";
 import { Badge, ErrorNotice, Hash, SimulatedLabel, StatusBadge } from "@/components/bits";
 import { BROWSER_API_URL } from "@/lib/config";
 import { dateTime, formatAmount } from "@/lib/format";
@@ -52,9 +53,9 @@ export default async function EvidencePackPage({ params }: { params: Promise<{ h
           <div className="eyebrow">Signature</div>
           <dl className="kv" style={{ marginTop: 12 }}>
             <dt>Algorithm</dt><dd className="mono">{p.signature?.algorithm ?? "unsigned"}</dd>
-            <dt>Signer</dt><dd><Hash value={p.signature?.signer} kind="address" keep={10} /></dd>
-            <dt>Pack hash</dt><dd className="hash" style={{ whiteSpace: "normal" }}>{hash}</dd>
-            <dt>Anchored by</dt><dd><Hash value={row?.evidence_attach_tx} kind="tx" keep={10} /></dd>
+            <dt>Signer</dt><dd><Hash value={p.signature?.signer} kind="address" keep={10} copy /></dd>
+            <dt>Pack hash</dt><dd><span className="hash" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>{hash}</span> <CopyButton value={hash} label="pack hash" /></dd>
+            <dt>Anchored by</dt><dd><Hash value={row?.evidence_attach_tx} kind="tx" keep={10} copy /></dd>
             <dt>Download</dt>
             <dd>
               {row?.evidence_uri ? <a href={row.evidence_uri} target="_blank" rel="noreferrer">Published file</a> : null}

@@ -210,18 +210,18 @@ export default async function Landing() {
               <tbody>
                 <tr>
                   <td>Redemption queue</td>
-                  <td><Hash value={overview.data.contracts.redemption_queue} kind="address" keep={10} /></td>
+                  <td><Hash value={overview.data.contracts.redemption_queue} kind="address" keep={10} copy /></td>
                   <td className="muted">Escrow, deadlines, settlement events. Not upgradeable.</td>
                 </tr>
                 <tr>
                   <td>Control registry</td>
-                  <td><Hash value={overview.data.contracts.control_registry} kind="address" keep={10} /></td>
+                  <td><Hash value={overview.data.contracts.control_registry} kind="address" keep={10} copy /></td>
                   <td className="muted">Atomic control runs and evidence hashes.</td>
                 </tr>
                 {overview.data.assets.map((a) => (
                   <tr key={a.id}>
                     <td>{a.id} {a.kind === "StellarAsset" ? "SAC" : "token"}</td>
-                    <td><Hash value={a.contract} kind="address" keep={10} /></td>
+                    <td><Hash value={a.contract} kind="address" keep={10} copy /></td>
                     <td className="muted">{a.kind === "StellarAsset" ? "Classic asset" : "OpenZeppelin RWA"} · test asset</td>
                   </tr>
                 ))}
