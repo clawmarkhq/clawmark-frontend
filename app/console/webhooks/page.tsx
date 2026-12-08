@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { StatusBadge } from "@/components/bits";
+import { CopyButton } from "@/components/CopyButton";
 import { ConsoleHead, Loading, Message } from "@/components/console";
 import { useAction, useData, useSession } from "@/lib/console";
 import { dateTime } from "@/lib/format";
@@ -41,7 +42,7 @@ export default function WebhooksPage() {
       <Message message={message} />
       {secret && (
         <div className="notice pass" style={{ marginBottom: 16 }}>
-          Signing secret (shown once, copy it now): <code style={{ overflowWrap: "anywhere" }}>{secret}</code>
+          Signing secret (shown once, copy it now): <code style={{ overflowWrap: "anywhere" }}>{secret}</code> <CopyButton value={secret} label="signing secret" />
         </div>
       )}
       <form className="card" style={{ marginBottom: 24 }} onSubmit={(e) => {
@@ -79,7 +80,19 @@ export default function WebhooksPage() {
               <div className="row between">
                 <div><strong className="mono">{w.url}</strong>
                   <div className="small muted">#{w.id} · {w.event_types.join(", ")} · {w.active ? "active" : "disabled"}</div></div>
-                {w.active && <button className="btn sm danger" disabled={!!busy} onClick={() => run(`d${w.id}`, async () => { await call("DELETE", `/api/webhooks/${w.id}`); await reload(); return "Endpoint disabled."; })}>Disable</button>}
+                {w.active && (
+                  <span className="row" style={{ gap: 8 }}>
+                    <button className="btn sm ghost" disabled={!!busy} onClick={() => {
+                      if (!window.confirm("Rotate the signing secret? The old one keeps signing alongside the new one for 24 hours.")) return;
+                      run(`r${w.id}`, async () => {
+                        const r = await call<{ secret: string; old_secret_valid_until: string }>("POST", `/api/webhooks/${w.id}/rotate-secret`);
+                        setSecret(r.secret);
+                        return `New secret for endpoint ${w.id} is shown above. The old secret also signs until ${dateTime(r.old_secret_valid_until)}.`;
+                      });
+                    }}>Rotate secret</button>
+                    <button className="btn sm danger" disabled={!!busy} onClick={() => run(`d${w.id}`, async () => { await call("DELETE", `/api/webhooks/${w.id}`); await reload(); return "Endpoint disabled."; })}>Disable</button>
+                  </span>
+                )}
               </div>
               <div className="card flush table-wrap" style={{ marginTop: 14 }}><Deliveries id={w.id} /></div>
             </div>
