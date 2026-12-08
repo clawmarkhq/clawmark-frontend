@@ -175,6 +175,14 @@ table.t td.num, table.t th.num { text-align: right; font-variant-numeric: tabula
 a.hash { text-decoration: none; border-bottom: 1px dotted var(--rule-strong); }
 a.hash:hover { border-bottom-color: var(--claw); }
 
+button.copy {
+  font: inherit; font-family: var(--font-mono), monospace; font-size: 10.5px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 1px 7px; border-radius: 99px; cursor: pointer;
+  background: transparent; color: var(--muted); border: 1px solid var(--rule-strong);
+}
+button.copy:hover { color: var(--ink); border-color: var(--ink); }
+
 /* ---------- notices ---------- */
 .notice { border: 1px solid var(--rule); border-left: 3px solid var(--claw); background: var(--card); padding: 12px 16px; border-radius: var(--radius); font-size: 14px; }
 .notice.fail { border-left-color: var(--fail); background: var(--fail-bg); }
