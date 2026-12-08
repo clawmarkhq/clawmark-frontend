@@ -22,6 +22,8 @@ Related repos: [clawmark-contracts](https://github.com/clawmarkhq/clawmark-contr
 | `/console/webhooks` | admin | Endpoints, event types, delivery log |
 | `/console/activity` | any / admin | Indexed chain events; audit log for admins |
 
+How the in-browser evidence check works, and what it does and does not prove: [docs/evidence-verification.md](docs/evidence-verification.md).
+
 Every page, including the 404, uses the one stylesheet in [app/globals.css](app/globals.css).
 
 ## Setup
