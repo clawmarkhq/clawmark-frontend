@@ -10,6 +10,7 @@
 
 /** Object keys sorted at every level, no whitespace, undefined dropped. */
 export function canonicalJson(v: unknown): string {
+  if (v === undefined) return "null"; // same as JSON.stringify inside an array
   if (v === null || typeof v !== "object") return JSON.stringify(v);
   if (Array.isArray(v)) return `[${v.map(canonicalJson).join(",")}]`;
   const entries = Object.entries(v as Record<string, unknown>)
