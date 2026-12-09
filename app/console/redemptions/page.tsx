@@ -16,9 +16,10 @@ const FILTERS = [
 
 export default function RedemptionsPage() {
   const [filter, setFilter] = useState("open");
+  const [asset, setAsset] = useState("");
   const assets = useAssets();
-  const query = FILTERS.find((f) => f.key === filter)!.query;
-  const { data, error } = useData<Redemption[]>(`/api/redemptions${query ? `?${query}` : ""}`, 10_000);
+  const params = [FILTERS.find((f) => f.key === filter)!.query, asset && `asset=${encodeURIComponent(asset)}`].filter(Boolean).join("&");
+  const { data, error } = useData<Redemption[]>(`/api/redemptions${params ? `?${params}` : ""}`, 10_000);
 
   return (
     <>
@@ -33,13 +34,21 @@ export default function RedemptionsPage() {
             {f.label}
           </button>
         ))}
+        <span className="spacer" />
+        <label className="row small" style={{ gap: 8 }}>
+          Asset
+          <select value={asset} onChange={(e) => setAsset(e.target.value)} style={{ width: "auto" }}>
+            <option value="">All assets</option>
+            {assets.list.map((a) => <option key={a.id} value={a.id}>{a.id}</option>)}
+          </select>
+        </label>
       </div>
 
       {error && <div className="notice fail">{error}</div>}
       {!data ? (
         <Loading />
       ) : data.length === 0 ? (
-        <div className="card empty">No {filter === "all" ? "" : filter} redemptions.</div>
+        <div className="card empty">No {filter === "all" ? "" : filter} redemptions{asset ? ` for ${asset}` : ""}.</div>
       ) : (
         <div className="card flush table-wrap">
           <table className="t">
