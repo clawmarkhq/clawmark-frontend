@@ -18,6 +18,7 @@ For the console, create a user in clawmark-backend with `npm run user:create -- 
 
 ```bash
 npm run typecheck
+npm test                   # vitest: formatting helpers and the evidence verifier
 npm run build
 ```
 
@@ -33,6 +34,7 @@ CI runs both on every push.
 
 - **One theme.** Every page, including error and 404 pages, uses [app/globals.css](app/globals.css) and the shared header and footer. Add classes there rather than one-off styles where you can.
 - **Real data only.** Read from the backend API. If something is simulated or a test value, label it on the page (see `SimulatedLabel` and the testnet band).
+- **Tests.** Logic in `lib/` gets a test in `test/`. The verifier tests use two real signed packs in `test/fixtures/`, copied from clawmark-backend's `evidence/testnet/`; don't edit them, because changing a byte is the point of the tamper tests.
 - **Types.** Response shapes live in [lib/types.ts](lib/types.ts). Update them with the backend.
 - **Roles.** Hide actions a user's role can't take (`can(...)` in the console), but remember the backend is what enforces them.
 - **Next.js 16.** `params` are promises in server pages. When unsure, read the docs bundled in `node_modules/next/dist/docs/`.
