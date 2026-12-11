@@ -15,12 +15,12 @@ Related repos: [clawmark-contracts](https://github.com/clawmarkhq/clawmark-contr
 | `/evidence` | public | Finished control tests |
 | `/evidence/<sha256>` | public | One evidence pack: steps, transactions, registry run. Your browser recomputes the pack hash and checks the Ed25519 signature locally (Web Crypto) |
 | `/console` | token | Overview of open work and alerts |
-| `/console/redemptions` | operator | Queue; accept, reject, settle |
+| `/console/redemptions` | operator | Queue, filtered by open or closed and by asset; accept, reject, settle |
 | `/console/controls` | operator | Start control tests; list runs and evidence |
 | `/console/monitor` | any | Issuer snapshots and alerts; acknowledge |
-| `/console/approvals` | maker / checker | File and decide mint and burn requests (maker is never the checker) |
+| `/console/approvals` | maker / checker | File and decide mint and burn requests (maker is never the checker); filter by status. The form checks the address checksum and refuses zero or over-precise amounts |
 | `/console/webhooks` | admin | Endpoints, event types, delivery log |
-| `/console/activity` | any / admin | Indexed chain events; audit log for admins |
+| `/console/activity` | any / admin | Indexed chain events, filtered by source and paged newest first; audit log for admins |
 
 How the in-browser evidence check works, and what it does and does not prove: [docs/evidence-verification.md](docs/evidence-verification.md).
 
