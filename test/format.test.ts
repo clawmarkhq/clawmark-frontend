@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addressUrl, dateTime, duration, explorerUrl, formatAmount, percent, relTime, short } from "@/lib/format";
+import { addressUrl, dateTime, duration, explorerUrl, formatAmount, percent, relTime, short, toBaseUnits } from "@/lib/format";
 
 describe("formatAmount", () => {
   it("shows base units as tokens and trims trailing zeros", () => {
@@ -73,5 +73,32 @@ describe("explorer links", () => {
     expect(explorerUrl("tx", "abc")).toBe("https://stellar.expert/explorer/testnet/tx/abc");
     expect(addressUrl("GABC")).toBe("https://stellar.expert/explorer/testnet/account/GABC");
     expect(addressUrl("CABC")).toBe("https://stellar.expert/explorer/testnet/contract/CABC");
+  });
+});
+
+describe("toBaseUnits", () => {
+  it("turns a typed amount into base units", () => {
+    expect(toBaseUnits("1")).toBe("10000000");
+    expect(toBaseUnits("12.5")).toBe("125000000");
+    expect(toBaseUnits("0.0000001")).toBe("1");
+    expect(toBaseUnits("  3.25 ")).toBe("32500000");
+  });
+  it("handles amounts larger than a double can hold", () => {
+    expect(toBaseUnits("123456789012345678.1234567")).toBe("1234567890123456781234567");
+  });
+  it("refuses more precision than the token has, rather than rounding", () => {
+    expect(toBaseUnits("0.00000001")).toBeNull();
+    expect(toBaseUnits("1.5", 0)).toBeNull();
+    expect(toBaseUnits("1.5", 2)).toBe("150");
+  });
+  it("refuses anything that is not a plain non-negative number", () => {
+    for (const bad of ["", " ", "-1", "+1", "1e3", "1,000", "1.", ".5", "abc", "1.2.3", "0x10"]) {
+      expect(toBaseUnits(bad), bad).toBeNull();
+    }
+  });
+  it("is the inverse of formatAmount", () => {
+    for (const base of ["1", "10000000", "12345000", "999999999999999999"]) {
+      expect(toBaseUnits(formatAmount(base).replaceAll(",", ""))).toBe(base);
+    }
   });
 });

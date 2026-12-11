@@ -12,6 +12,20 @@ export function formatAmount(base: string | number | bigint | null | undefined, 
   return `${negative ? "-" : ""}${whole}${frac ? "." + frac : ""}`;
 }
 
+/**
+ * A typed token amount ("12.5") to base units ("125000000"): the reverse of
+ * `formatAmount`. Returns null unless the text is a plain non-negative number
+ * with at most `decimals` fractional digits, so a value with more precision
+ * than the token has is refused, never rounded.
+ */
+export function toBaseUnits(text: string, decimals = 7): string | null {
+  const m = /^(\d+)(?:\.(\d+))?$/.exec(text.trim());
+  if (!m) return null;
+  const [, whole, frac = ""] = m;
+  if (frac.length > decimals) return null;
+  return (BigInt(whole) * 10n ** BigInt(decimals) + BigInt(frac.padEnd(decimals, "0") || "0")).toString();
+}
+
 /** Seconds to a short duration: 45s, 3m 38s, 4h, 1d 2h. */
 export function duration(secs: number | string | null | undefined): string {
   if (secs === null || secs === undefined || secs === "") return "—";

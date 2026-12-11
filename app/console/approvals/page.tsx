@@ -4,13 +4,8 @@ import { Hash, StatusBadge } from "@/components/bits";
 import { ConsoleHead, Loading, Message } from "@/components/console";
 import { useAssets } from "@/lib/assets";
 import { useAction, useData, useSession } from "@/lib/console";
-import { dateTime, formatAmount } from "@/lib/format";
+import { dateTime, formatAmount, toBaseUnits } from "@/lib/format";
 import type { Approval } from "@/lib/types";
-
-function toBase(amount: string): string {
-  const [w, f = ""] = amount.split(".");
-  return (BigInt(w) * 10n ** 7n + BigInt(f.padEnd(7, "0") || "0")).toString();
-}
 
 export default function ApprovalsPage() {
   const { call, can, me } = useSession();
@@ -19,7 +14,8 @@ export default function ApprovalsPage() {
   const { busy, message, run } = useAction();
   const [form, setForm] = useState({ asset: "", action: "mint", target: "", amount: "", reason: "" });
   const asset = form.asset || assets.list[0]?.id || "";
-  const valid = /^\d+(\.\d{1,7})?$/.test(form.amount) && /^[GC][A-Z2-7]{55}$/.test(form.target) && form.reason.trim().length >= 3;
+  const base = toBaseUnits(form.amount);
+  const valid = base !== null && base !== "0" && /^[GC][A-Z2-7]{55}$/.test(form.target) && form.reason.trim().length >= 3;
 
   return (
     <>
@@ -33,7 +29,7 @@ export default function ApprovalsPage() {
         <form className="card" style={{ marginBottom: 24 }} onSubmit={(e) => {
           e.preventDefault();
           run("create", async () => {
-            await call("POST", "/api/approvals", { asset, action: form.action, target: form.target.trim(), amount: toBase(form.amount), reason: form.reason.trim() });
+            await call("POST", "/api/approvals", { asset, action: form.action, target: form.target.trim(), amount: base, reason: form.reason.trim() });
             setForm({ ...form, target: "", amount: "", reason: "" });
             await reload();
             return "Request filed. A checker has to approve it.";
