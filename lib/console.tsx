@@ -5,6 +5,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { BROWSER_API_URL } from "./config";
+import { withQuery } from "./query";
 import type { Me, UserRole } from "./types";
 
 const TOKEN_KEY = "clawmark.console.token";
@@ -104,8 +105,7 @@ export function useData<T>(path: string | null, intervalMs?: number) {
  */
 export function usePaged<T extends { id: string | number }>(path: string | null, pageSize: number, intervalMs?: number) {
   const { call } = useSession();
-  const sep = path?.includes("?") ? "&" : "?";
-  const first = useData<T[]>(path ? `${path}${sep}limit=${pageSize}` : null, intervalMs);
+  const first = useData<T[]>(path ? withQuery(path, { limit: pageSize }) : null, intervalMs);
   const [older, setOlder] = useState<T[]>([]);
   const [done, setDone] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -123,13 +123,13 @@ export function usePaged<T extends { id: string | number }>(path: string | null,
     setLoadingMore(true);
     try {
       const last = rows[rows.length - 1].id;
-      const next = await call<T[]>("GET", `${path}${sep}limit=${pageSize}&before=${encodeURIComponent(String(last))}`);
+      const next = await call<T[]>("GET", withQuery(path, { limit: pageSize, before: last }));
       setOlder((o) => [...o, ...next]);
       if (next.length < pageSize) setDone(true);
     } finally {
       setLoadingMore(false);
     }
-  }, [call, path, rows, sep, pageSize]);
+  }, [call, path, rows, pageSize]);
 
   return { rows, error: first.error, hasMore, loadMore, loadingMore };
 }

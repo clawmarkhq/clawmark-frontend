@@ -6,20 +6,21 @@ import { ConsoleHead, Loading } from "@/components/console";
 import { useAssets } from "@/lib/assets";
 import { useData } from "@/lib/console";
 import { dateTime, formatAmount, relTime } from "@/lib/format";
+import { withQuery } from "@/lib/query";
 import type { Redemption } from "@/lib/types";
 
 const FILTERS = [
-  { key: "open", label: "Open", query: "status=Requested,Accepted" },
-  { key: "closed", label: "Closed", query: "status=Settled,Rejected,Cancelled,Reclaimed,Seized" },
-  { key: "all", label: "All", query: "" },
+  { key: "open", label: "Open", status: "Requested,Accepted" },
+  { key: "closed", label: "Closed", status: "Settled,Rejected,Cancelled,Reclaimed,Seized" },
+  { key: "all", label: "All", status: "" },
 ];
 
 export default function RedemptionsPage() {
   const [filter, setFilter] = useState("open");
   const [asset, setAsset] = useState("");
   const assets = useAssets();
-  const params = [FILTERS.find((f) => f.key === filter)!.query, asset && `asset=${encodeURIComponent(asset)}`].filter(Boolean).join("&");
-  const { data, error } = useData<Redemption[]>(`/api/redemptions${params ? `?${params}` : ""}`, 10_000);
+  const path = withQuery("/api/redemptions", { status: FILTERS.find((f) => f.key === filter)!.status, asset });
+  const { data, error } = useData<Redemption[]>(path, 10_000);
 
   return (
     <>

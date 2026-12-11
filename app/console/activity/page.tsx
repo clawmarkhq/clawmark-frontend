@@ -4,6 +4,7 @@ import { Badge, Hash } from "@/components/bits";
 import { ConsoleHead, Loading } from "@/components/console";
 import { usePaged, useSession } from "@/lib/console";
 import { dateTime } from "@/lib/format";
+import { withQuery } from "@/lib/query";
 import type { AuditEntry, ChainEvent } from "@/lib/types";
 
 const SOURCES = ["", "queue", "registry", "asset:CMUSD", "asset:CMFUND"];
@@ -25,7 +26,7 @@ function LoadMore({ hasMore, loadingMore, onClick, shown }: { hasMore: boolean; 
 export default function ActivityPage() {
   const { can } = useSession();
   const [source, setSource] = useState("");
-  const events = usePaged<ChainEvent>(`/api/events${source ? `?source=${encodeURIComponent(source)}` : ""}`, PAGE, 10_000);
+  const events = usePaged<ChainEvent>(withQuery("/api/events", { source }), PAGE, 10_000);
   const audit = usePaged<AuditEntry>(can("admin") ? "/api/audit" : null, PAGE, 15_000);
 
   return (
