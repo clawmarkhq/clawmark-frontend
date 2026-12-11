@@ -58,8 +58,28 @@ function crc16(bytes: Uint8Array): number {
   return crc;
 }
 
+/**
+ * True for a well-formed Stellar account (G...) or contract (C...) address,
+ * checksum included. The checksum catches a mistyped or truncated address
+ * before anything is filed against it.
+ */
+export function isStellarAddress(address: string): boolean {
+  try {
+    // 35 bytes encode to exactly 56 characters; the length check also stops
+    // extra trailing characters, which decoding would silently drop.
+    if (address.length !== 56) return false;
+    const raw = base32Decode(address);
+    if (raw.length !== 35) return false;
+    if (raw[0] !== 6 << 3 && raw[0] !== 2 << 3) return false; // G and C version bytes
+    return crc16(raw.slice(0, 33)) === (raw[33] | (raw[34] << 8));
+  } catch {
+    return false;
+  }
+}
+
 /** G... address to the raw 32-byte Ed25519 public key. */
 export function decodeAccountId(address: string): Uint8Array<ArrayBuffer> {
+  if (address.length !== 56) throw new Error("not a G... account address");
   const raw = base32Decode(address);
   if (raw.length !== 35 || raw[0] !== 6 << 3) throw new Error("not a G... account address");
   const payload = raw.slice(0, 33);

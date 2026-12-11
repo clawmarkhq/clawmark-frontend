@@ -4,6 +4,7 @@ import { Hash, StatusBadge } from "@/components/bits";
 import { ConsoleHead, Loading, Message } from "@/components/console";
 import { useAssets } from "@/lib/assets";
 import { useAction, useData, useSession } from "@/lib/console";
+import { isStellarAddress } from "@/lib/verify";
 import { dateTime, formatAmount, toBaseUnits } from "@/lib/format";
 import type { Approval } from "@/lib/types";
 
@@ -15,7 +16,7 @@ export default function ApprovalsPage() {
   const [form, setForm] = useState({ asset: "", action: "mint", target: "", amount: "", reason: "" });
   const asset = form.asset || assets.list[0]?.id || "";
   const base = toBaseUnits(form.amount);
-  const valid = base !== null && base !== "0" && /^[GC][A-Z2-7]{55}$/.test(form.target) && form.reason.trim().length >= 3;
+  const valid = base !== null && base !== "0" && isStellarAddress(form.target.trim()) && form.reason.trim().length >= 3;
 
   return (
     <>
@@ -46,7 +47,8 @@ export default function ApprovalsPage() {
           </div>
           <div className="stack" style={{ marginTop: 14 }}>
             <div className="field"><label htmlFor="tg">Target address</label>
-              <input id="tg" className="mono" value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} placeholder="G… or C…" /></div>
+              <input id="tg" className="mono" value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} placeholder="G… or C…" aria-invalid={form.target.trim() !== "" && !isStellarAddress(form.target.trim())} />
+              {form.target.trim() !== "" && !isStellarAddress(form.target.trim()) && <div className="small" style={{ color: "var(--fail)" }}>Not a valid Stellar address. Check it for typos.</div>}</div>
             <div className="field"><label htmlFor="rs">Reason (recorded in the audit log)</label>
               <input id="rs" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} /></div>
             <button className="btn claw" disabled={!!busy || !valid}>{busy === "create" ? "Filing…" : "File request"}</button>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalJson, decodeAccountId, verifyPack } from "@/lib/verify";
+import { canonicalJson, decodeAccountId, isStellarAddress, verifyPack } from "@/lib/verify";
 import cmfund from "./fixtures/cmfund-pack.json";
 import cmusd from "./fixtures/cmusd-pack.json";
 
@@ -83,6 +83,10 @@ describe("decodeAccountId", () => {
     const last = good.endsWith("A") ? "B" : "A";
     expect(() => decodeAccountId(good.slice(0, -1) + last)).toThrow(/checksum/);
   });
+  it("rejects trailing characters that decoding would otherwise drop", () => {
+    expect(() => decodeAccountId(good + "A")).toThrow();
+    expect(() => decodeAccountId(good.slice(0, -1))).toThrow();
+  });
   it("rejects a contract address and other junk", () => {
     expect(() => decodeAccountId("CAI2L5F4CTKGRNBUNIKIUOU4YESGRRR7RILVIE4YXVKLR3AQAQ3ZJZOI")).toThrow();
     expect(() => decodeAccountId("not base32 !")).toThrow();
@@ -100,5 +104,29 @@ describe("canonicalJson", () => {
   });
   it("keeps null, booleans, strings and numbers as JSON does", () => {
     expect(canonicalJson({ n: null, t: true, s: 'a"b', x: 1.5 })).toBe('{"n":null,"s":"a\\"b","t":true,"x":1.5}');
+  });
+});
+
+describe("isStellarAddress", () => {
+  const account = "GAFUSCZPMRSSTB2ZCZY3WMCV75XFHZONB7O43SNXM5THO7MY32R3WG4R";
+  const contract = "CAI2L5F4CTKGRNBUNIKIUOU4YESGRRR7RILVIE4YXVKLR3AQAQ3ZJZOI";
+
+  it("accepts real account and contract addresses", () => {
+    expect(isStellarAddress(account)).toBe(true);
+    expect(isStellarAddress(contract)).toBe(true);
+  });
+  it("catches a single mistyped character through the checksum", () => {
+    // The old check was only "G or C then 55 base32 characters", which this passes.
+    const typo = account.slice(0, 20) + (account[20] === "A" ? "B" : "A") + account.slice(21);
+    expect(/^[GC][A-Z2-7]{55}$/.test(typo)).toBe(true);
+    expect(isStellarAddress(typo)).toBe(false);
+  });
+  it("refuses truncated, padded, lowercase and other-type keys", () => {
+    expect(isStellarAddress(account.slice(0, -1))).toBe(false);
+    expect(isStellarAddress(account + "A")).toBe(false);
+    expect(isStellarAddress(account.toLowerCase())).toBe(false);
+    expect(isStellarAddress("")).toBe(false);
+    // A secret key (S...) has a valid checksum but is not an address.
+    expect(isStellarAddress("SAFUSCZPMRSSTB2ZCZY3WMCV75XFHZONB7O43SNXM5THO7MY32R3WG4R")).toBe(false);
   });
 });
