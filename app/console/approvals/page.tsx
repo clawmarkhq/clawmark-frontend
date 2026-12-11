@@ -6,12 +6,16 @@ import { useAssets } from "@/lib/assets";
 import { useAction, useData, useSession } from "@/lib/console";
 import { isStellarAddress } from "@/lib/verify";
 import { dateTime, formatAmount, toBaseUnits } from "@/lib/format";
+import { withQuery } from "@/lib/query";
 import type { Approval } from "@/lib/types";
+
+const STATUSES = ["", "pending", "executed", "rejected", "failed"];
 
 export default function ApprovalsPage() {
   const { call, can, me } = useSession();
   const assets = useAssets();
-  const { data, error, reload } = useData<Approval[]>("/api/approvals", 8_000);
+  const [status, setStatus] = useState("");
+  const { data, error, reload } = useData<Approval[]>(withQuery("/api/approvals", { status }), 8_000);
   const { busy, message, run } = useAction();
   const [form, setForm] = useState({ asset: "", action: "mint", target: "", amount: "", reason: "" });
   const asset = form.asset || assets.list[0]?.id || "";
@@ -56,8 +60,11 @@ export default function ApprovalsPage() {
         </form>
       )}
 
+      <div className="row" style={{ marginBottom: 14 }} role="group" aria-label="Filter by status">
+        {STATUSES.map((s) => <button key={s} className={`btn sm ${status === s ? "" : "ghost"}`} aria-pressed={status === s} onClick={() => setStatus(s)}>{s || "All"}</button>)}
+      </div>
       {error && <div className="notice fail">{error}</div>}
-      {!data ? <Loading /> : data.length === 0 ? <div className="card empty">No requests yet.</div> : (
+      {!data ? <Loading /> : data.length === 0 ? <div className="card empty">{status ? `No ${status} requests.` : "No requests yet."}</div> : (
         <div className="card flush table-wrap">
           <table className="t">
             <thead><tr><th>#</th><th>Request</th><th>Maker</th><th>Status</th><th>Checker</th><th>Transaction</th><th></th></tr></thead>
