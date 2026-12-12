@@ -22,6 +22,8 @@ Related repos: [clawmark-contracts](https://github.com/clawmarkhq/clawmark-contr
 | `/console/webhooks` | admin | Endpoints, event types, delivery log |
 | `/console/activity` | any / admin | Indexed chain events, filtered by source and paged newest first; audit log for admins |
 
+The redeem page also hashes payout details in the browser, for the `payout_ref` of a request: [docs/payout-reference.md](docs/payout-reference.md).
+
 How the in-browser evidence check works, and what it does and does not prove: [docs/evidence-verification.md](docs/evidence-verification.md).
 
 Every page, including the 404, uses the one stylesheet in [app/globals.css](app/globals.css).
