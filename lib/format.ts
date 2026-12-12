@@ -26,6 +26,25 @@ export function toBaseUnits(text: string, decimals = 7): string | null {
   return (BigInt(whole) * 10n ** BigInt(decimals) + BigInt(frac.padEnd(decimals, "0") || "0")).toString();
 }
 
+/** Basis points to a percentage: 10 -> "0.10%". */
+export function bpsToPercent(bps: number): string {
+  return `${(bps / 100).toFixed(2)}%`;
+}
+
+/** True for a well-formed http(s) URL, such as a webhook endpoint. */
+export function isHttpUrl(text: string): boolean {
+  const t = text.trim();
+  // The URL parser also accepts "http:/host" and "http:host"; a typo like that
+  // should not pass for an endpoint, so require the two slashes.
+  if (!/^https?:\/\//i.test(t)) return false;
+  try {
+    const u = new URL(t);
+    return (u.protocol === "http:" || u.protocol === "https:") && u.hostname !== "";
+  } catch {
+    return false;
+  }
+}
+
 /** Seconds to a short duration: 45s, 3m 38s, 4h, 1d 2h. */
 export function duration(secs: number | string | null | undefined): string {
   if (secs === null || secs === undefined || secs === "") return "—";

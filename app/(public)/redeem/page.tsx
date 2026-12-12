@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ErrorNotice, Hash } from "@/components/bits";
 import { NETWORK } from "@/lib/config";
-import { duration, formatAmount } from "@/lib/format";
+import { bpsToPercent, duration, formatAmount } from "@/lib/format";
 import { apiGet } from "@/lib/server-api";
 import type { Overview, RedemptionTimes } from "@/lib/types";
 
@@ -41,7 +41,7 @@ export default async function RedeemPage() {
                     <td><strong>{a.asset}</strong></td>
                     <td>{a.policy ? duration(a.policy.ack_window_secs) : "—"}</td>
                     <td>{a.policy ? duration(a.policy.settle_window_secs) : "—"}</td>
-                    <td>{a.policy ? `${(a.policy.fee_bps / 100).toFixed(2)}%` : "—"}</td>
+                    <td>{a.policy ? bpsToPercent(a.policy.fee_bps) : "—"}</td>
                     <td className="num mono">{a.policy ? formatAmount(a.policy.min_amount, a.decimals) : "—"}</td>
                   </tr>
                 ))}

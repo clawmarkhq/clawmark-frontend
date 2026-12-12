@@ -4,7 +4,7 @@ import { StatusBadge } from "@/components/bits";
 import { CopyButton } from "@/components/CopyButton";
 import { ConsoleHead, Loading, Message } from "@/components/console";
 import { useAction, useData, useSession } from "@/lib/console";
-import { dateTime } from "@/lib/format";
+import { dateTime, isHttpUrl } from "@/lib/format";
 import type { Delivery, Webhook } from "@/lib/types";
 
 function Deliveries({ id }: { id: number }) {
@@ -68,7 +68,7 @@ export default function WebhooksPage() {
           </div>
         )}
         <div className="row">
-          <button className="btn claw" disabled={!!busy || !/^https?:\/\//.test(url) || (!all && !picked.length)}>Add endpoint</button>
+          <button className="btn claw" disabled={!!busy || !isHttpUrl(url) || (!all && !picked.length)}>Add endpoint</button>
           <button type="button" className="btn ghost" disabled={!!busy} onClick={() => run("test", async () => { await call("POST", "/api/webhooks/test"); return "Test event queued."; })}>Send test event</button>
         </div>
       </form>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addressUrl, dateTime, duration, explorerUrl, formatAmount, percent, relTime, short, toBaseUnits } from "@/lib/format";
+import { addressUrl, bpsToPercent, dateTime, duration, explorerUrl, formatAmount, isHttpUrl, percent, relTime, short, toBaseUnits } from "@/lib/format";
 
 describe("formatAmount", () => {
   it("shows base units as tokens and trims trailing zeros", () => {
@@ -99,6 +99,29 @@ describe("toBaseUnits", () => {
   it("is the inverse of formatAmount", () => {
     for (const base of ["1", "10000000", "12345000", "999999999999999999"]) {
       expect(toBaseUnits(formatAmount(base).replaceAll(",", ""))).toBe(base);
+    }
+  });
+});
+
+describe("bpsToPercent", () => {
+  it("shows basis points as a percentage with two decimals", () => {
+    expect(bpsToPercent(0)).toBe("0.00%");
+    expect(bpsToPercent(10)).toBe("0.10%");
+    expect(bpsToPercent(25)).toBe("0.25%");
+    expect(bpsToPercent(150)).toBe("1.50%");
+    expect(bpsToPercent(10_000)).toBe("100.00%");
+  });
+});
+
+describe("isHttpUrl", () => {
+  it("accepts http and https URLs, with paths and ports", () => {
+    expect(isHttpUrl("https://example.com/clawmark")).toBe(true);
+    expect(isHttpUrl("http://127.0.0.1:4330/hook?x=1")).toBe(true);
+    expect(isHttpUrl("  https://example.com  ")).toBe(true);
+  });
+  it("refuses other schemes, bare hosts and half-typed URLs", () => {
+    for (const bad of ["", "example.com", "ftp://example.com", "javascript:alert(1)", "https://", "http:/example.com", "https:// spaced.com"]) {
+      expect(isHttpUrl(bad), bad).toBe(false);
     }
   });
 });

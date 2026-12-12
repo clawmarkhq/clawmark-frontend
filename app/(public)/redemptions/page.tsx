@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Badge, ErrorNotice, Hash } from "@/components/bits";
-import { dateTime, duration, formatAmount, percent } from "@/lib/format";
+import { bpsToPercent, dateTime, duration, formatAmount, percent } from "@/lib/format";
 import { apiGet } from "@/lib/server-api";
 import type { RedemptionTimes, SettledRedemption } from "@/lib/types";
 
@@ -69,7 +69,7 @@ export default async function RedemptionsPage() {
                   <dl className="kv" style={{ marginTop: 12 }}>
                     <dt>Accept within</dt><dd>{duration(a.policy.ack_window_secs)}</dd>
                     <dt>Settle within</dt><dd>{duration(a.policy.settle_window_secs)} of the request</dd>
-                    <dt>Fee</dt><dd>{(a.policy.fee_bps / 100).toFixed(2)}% ({a.policy.fee_bps} bps)</dd>
+                    <dt>Fee</dt><dd>{bpsToPercent(a.policy.fee_bps)} ({a.policy.fee_bps} bps)</dd>
                     <dt>Minimum</dt><dd>{formatAmount(a.policy.min_amount, a.decimals)} {a.asset}</dd>
                     <dt>Policy document</dt>
                     <dd>
