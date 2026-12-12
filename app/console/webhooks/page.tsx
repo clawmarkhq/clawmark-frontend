@@ -53,7 +53,8 @@ export default function WebhooksPage() {
           return `Subscription ${r.id} created.`;
         });
       }}>
-        <div className="field"><label htmlFor="u">Endpoint URL</label><input id="u" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/clawmark" /></div>
+        <div className="field"><label htmlFor="u">Endpoint URL</label><input id="u" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/clawmark" aria-invalid={url.trim() !== "" && !isHttpUrl(url)} />
+          {url.trim() !== "" && !isHttpUrl(url) && <div className="small" style={{ color: "var(--fail)" }}>Enter a full URL starting with http:// or https://</div>}</div>
         <label className="row small" style={{ margin: "12px 0", gap: 8 }}>
           <input type="checkbox" style={{ width: "auto" }} checked={all} onChange={(e) => setAll(e.target.checked)} /> All events
         </label>
