@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ErrorNotice, Hash } from "@/components/bits";
+import { PayoutHasher } from "@/components/PayoutHasher";
 import { NETWORK } from "@/lib/config";
 import { bpsToPercent, duration, formatAmount } from "@/lib/format";
 import { apiGet } from "@/lib/server-api";
@@ -73,6 +74,9 @@ export default async function RedeemPage() {
             Hash your payout details (bank account, reference) with SHA-256 and keep the original. Only the hash goes
             on chain; the issuer gets the details from you off chain.
           </li>
+        </ol>
+        <PayoutHasher />
+        <ol start={2} style={{ margin: "14px 0 0", paddingLeft: 20 }} className="stack">
           <li>Call <code>request</code> on the queue from your own account:</li>
         </ol>
         <pre className="json" style={{ marginTop: 14 }}>{`stellar contract invoke \\
